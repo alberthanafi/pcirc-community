@@ -1,0 +1,25 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>Data Migration</h1>
+<p class="text-secondary">Admin tools for backing up, exporting, and preparing PCIRC data during version upgrades.</p>
+
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card p-3 h-100"><h5>Database</h5><div class="display-6">{{ status.database_size_mb }} MB</div><p class="text-secondary small mb-0">{{ status.database_path }}</p></div></div>
+  <div class="col-lg-4"><div class="card p-3 h-100"><h5>Records</h5><p class="mb-1">Assets: <strong>{{ status.asset_count }}</strong></p><p class="mb-1">Sites: <strong>{{ status.site_count }}</strong></p><p class="mb-1">Zones: <strong>{{ status.zone_count }}</strong></p><p class="mb-0">Network ranges: <strong>{{ status.network_range_count }}</strong></p></div></div>
+  <div class="col-lg-4"><div class="card p-3 h-100"><h5>Backups</h5><div class="display-6">{{ status.backup_count }}</div><p class="text-secondary small mb-0">Latest backups stored in <code>migrations/backups</code>.</p></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-4"><div class="card p-3 h-100"><h4>Create DB Backup</h4><p class="text-secondary small">Copies the active SQLite database before any upgrade or import work.</p><form method="post" action="{{ url_for('migration_backup') }}" onsubmit="return confirm('Create database backup now?')"><button class="btn btn-primary">Create Backup</button></form></div></div>
+  <div class="col-lg-4"><div class="card p-3 h-100"><h4>Export Migration Package</h4><p class="text-secondary small">Downloads zones, sites, assets, and network ranges as CSV files inside a ZIP.</p><form method="post" action="{{ url_for('migration_export') }}"><button class="btn btn-outline-primary">Export ZIP</button></form></div></div>
+  <div class="col-lg-4"><div class="card p-3 h-100"><h4>Apply Schema Check</h4><p class="text-secondary small">Runs safe table creation checks for the current PCIRC version.</p><form method="post" action="{{ url_for('migration_apply') }}" onsubmit="return confirm('Run schema migration check?')"><button class="btn btn-warning">Apply Check</button></form></div></div>
+</div>
+
+<div class="card p-3 mt-3">
+  <h4>Recent Backups</h4>
+  {% if status.backups %}
+  <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>File</th><th>Size</th><th>Modified</th></tr></thead><tbody>{% for b in status.backups %}<tr><td><code>{{ b.name }}</code></td><td>{{ b.size_mb }} MB</td><td>{{ b.modified.strftime('%Y-%m-%d %H:%M:%S') }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="text-secondary mb-0">No backups created yet.</p>{% endif %}
+</div>
+{% endblock %}

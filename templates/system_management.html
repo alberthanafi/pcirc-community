@@ -1,0 +1,65 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1>System Management</h1>
+    <p class="text-muted mb-0">Superuser-only feature control center for PCIRC Community Edition.</p>
+  </div>
+  <span class="badge text-bg-dark">Superuser Only</span>
+</div>
+
+<div class="alert alert-info">
+  Feature switches affect both the sidebar and server-side route access. Every change requires Superuser password confirmation and is recorded in Audit History.
+</div>
+
+{% for group, features in grouped_features.items() %}
+<section class="card mb-4">
+  <div class="card-header fw-semibold">{{ group }}</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width: 22%;">Feature</th>
+          <th>Description</th>
+          <th style="width: 12%;">Status</th>
+          <th style="width: 22%;">Last Updated</th>
+          <th style="width: 18%;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for feature in features %}
+        <tr>
+          <td>
+            <strong>{{ feature.feature_name }}</strong><br>
+            <small class="text-muted">{{ feature.feature_key }}</small>
+          </td>
+          <td>{{ feature.description }}</td>
+          <td>
+            {% if feature.enabled %}
+            <span class="badge text-bg-success">Enabled</span>
+            {% else %}
+            <span class="badge text-bg-secondary">Disabled</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if feature.updated_at %}{{ feature.updated_at.strftime('%Y-%m-%d %H:%M') }} UTC{% else %}-{% endif %}
+            {% if feature.updater %}<br><small class="text-muted">by {{ feature.updater.username }}</small>{% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('system_feature_toggle', feature_id=feature.id) }}" class="d-flex gap-2">
+              <input type="password" name="superuser_password" class="form-control form-control-sm" placeholder="Password" required>
+              <button class="btn btn-sm {% if feature.enabled %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                {% if feature.enabled %}Disable{% else %}Enable{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

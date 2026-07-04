@@ -1,0 +1,7 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1>Asset Timeline</h1><p class="text-secondary">Community lifecycle history across assets.</p></div></div>
+<form class="row g-2 mb-3"><div class="col-md-5"><input class="form-control" name="search" value="{{ filters.get('search','') }}" placeholder="Search timeline, serial, product..."></div><div class="col-md-3"><input class="form-control" name="event_type" value="{{ filters.get('event_type','') }}" placeholder="Event type"></div><div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div></form>
+<div class="card p-3"><table class="table table-sm align-middle"><tr><th>Date</th><th>Asset</th><th>Event</th><th>Description</th><th>User</th></tr>{% for e in events %}<tr><td>{{ e.created_at }}</td><td>{% if e.asset %}<a href="{{ url_for('asset_detail', asset_id=e.asset.id) }}">{{ e.asset.serial_number or e.asset.hostname or e.asset.product_name }}</a>{% else %}-{% endif %}</td><td><b>{{ e.event_type }}</b><br><span class="text-secondary">{{ e.title }}</span></td><td>{{ e.description or '-' }}</td><td>{{ e.user.username if e.user else 'SYSTEM' }}</td></tr>{% else %}<tr><td colspan="5" class="text-secondary">No timeline events found.</td></tr>{% endfor %}</table></div>
+{% endblock %}

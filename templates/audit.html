@@ -1,0 +1,9 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>History / Audit Logs</h1>
+{% if ok %}<div class="alert alert-success">Audit chain verified. No tampering detected.</div>{% else %}<div class="alert alert-danger">Audit chain broken near log ID {{ broken_id }}. Possible tampering detected.</div>{% endif %}
+<div class="table-responsive">
+<table class="table table-striped table-sm"><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>ID</th><th>Field</th><th>From</th><th>To</th><th>Hash</th></tr>{% for l in logs %}<tr><td>{{ l.created_at }}</td><td>{{ l.user.username if l.user else '-' }}</td><td>{{ l.action }}</td><td>{{ l.entity }}</td><td>{{ l.entity_id }}</td><td>{{ l.field_name or '-' }}</td><td>{{ (l.old_value or '')[:80] }}</td><td>{{ (l.new_value or '')[:80] }}</td><td><code>{{ (l.record_hash or '')[:12] }}</code></td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

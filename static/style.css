@@ -1,0 +1,70 @@
+/* Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved.
+ * PCIRC - Property & Configuration Inventory Resource Center
+ */
+
+:root{
+  --sidebar-bg:#0f172a;
+  --sidebar-bg-2:#111827;
+  --sidebar-text:#d8e2f1;
+  --sidebar-muted:#94a3b8;
+  --sidebar-hover:rgba(255,255,255,.08);
+  --sidebar-active:#2563eb;
+  --sidebar-active-soft:rgba(37,99,235,.18);
+  --content-bg:#f4f6fb;
+  --danger:#fca5a5;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--content-bg);color:#172033}
+.app-layout{display:flex;min-height:100vh}
+.sidebar{
+  width:260px;
+  background:linear-gradient(180deg,var(--sidebar-bg),var(--sidebar-bg-2));
+  color:white;
+  padding:18px 14px;
+  position:fixed;
+  inset:0 auto 0 0;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  overflow-y:auto;
+}
+.main{margin-left:260px;padding:28px;width:calc(100% - 260px)}
+.card{border:0;box-shadow:0 6px 20px rgba(15,23,42,.08);border-radius:16px}.stat{font-size:32px;font-weight:800}
+
+.brand-text-wrap{text-align:center;padding:8px 6px 14px}.brand-title{font-size:1.55rem;font-weight:900;letter-spacing:.08em;color:#fff}.brand-subtitle{font-size:.78rem;color:rgba(255,255,255,.72);font-weight:700}
+.brand-version{font-size:.78rem;color:#bfd0e8;letter-spacing:.04em;font-weight:700}
+
+.sidebar-nav{display:flex;flex-direction:column;gap:4px}
+.nav-item,.nav-group summary,.nav-sub,.logout{
+  color:var(--sidebar-text);
+  text-decoration:none;
+  border-radius:10px;
+  min-height:38px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav-item,.nav-group summary,.logout{padding:9px 10px;font-weight:700;cursor:pointer;list-style:none}
+.nav-group summary::-webkit-details-marker{display:none}
+.nav-group summary::after{content:'›';margin-left:auto;color:var(--sidebar-muted);font-size:1.15rem;transition:transform .18s ease}
+.nav-group[open] summary::after{transform:rotate(90deg)}
+.nav-icon{width:22px;text-align:center;flex:0 0 22px}
+.nav-item:hover,.nav-group summary:hover,.nav-sub:hover,.logout:hover{background:var(--sidebar-hover);color:#fff;transform:translateX(1px)}
+.nav-sub{margin:4px 0 4px 32px;padding:8px 10px 8px 16px;font-size:.92rem;color:#cbd5e1;position:relative}
+.nav-sub::before{content:'';position:absolute;left:4px;top:50%;width:5px;height:5px;border-radius:999px;background:#64748b;transform:translateY(-50%)}
+.nav-item.active,.nav-sub.active{background:var(--sidebar-active-soft);color:#fff;box-shadow:inset 4px 0 0 var(--sidebar-active)}
+.nav-sub.active::before{background:#93c5fd}
+.sidebar-footer{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.10)}
+.logout{color:var(--danger)!important;background:rgba(239,68,68,.08)}
+.logout:hover{background:rgba(239,68,68,.18);color:#fff!important}
+.user-pill{margin:10px 2px 0;color:var(--sidebar-muted);font-size:.78rem;line-height:1.3}
+
+.login-body{min-height:100vh;margin:0;background:radial-gradient(circle at 20% 20%, rgba(0,89,255,.16), transparent 28%),linear-gradient(135deg, #06162d 0%, #09264b 45%, #031021 100%)}
+.login-body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);background-size:42px 42px;opacity:.35;pointer-events:none}
+.login-shell{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;position:relative;z-index:1}
+.pcirc-login-card{max-width:560px;width:100%;background:rgba(255,255,255,.97);border-radius:18px;padding:42px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.login-wordmark{text-align:center;margin-bottom:18px}.login-title{font-size:3rem;font-weight:900;letter-spacing:.12em;color:#fff}.login-subtitle{color:rgba(255,255,255,.88);font-weight:700}.login-edition{color:rgba(255,255,255,.72);font-size:.9rem;margin-top:4px}.login-footer{color:rgba(255,255,255,.78);font-size:.9rem;margin-top:28px;text-align:center}
+
+@media(max-width:800px){.sidebar{position:static;width:100%;min-height:auto}.app-layout{display:block}.main{margin-left:0;width:100%;padding:16px}.sidebar-footer{margin-top:12px}}

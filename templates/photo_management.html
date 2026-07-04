@@ -1,0 +1,140 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1>Photo Management{% if active_tab and active_tab != 'gallery' %} — {{ {'review':'Photo Review','missing':'Missing Photos','duplicates':'Duplicate Photos','storage':'Storage Usage'}.get(active_tab, '') }}{% endif %}</h1>
+    <p class="text-secondary">Central gallery, review queue, missing-photo checks, duplicate detection, and storage usage.</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{{ url_for('photo_report_export', report_type='photo-summary') }}">Photo Summary CSV</a>
+</div>
+
+<div class="card p-2 mb-3">
+  <div class="nav nav-pills gap-2">
+    <a class="nav-link {% if active_tab == 'gallery' %}active{% endif %}" href="{{ url_for('photo_management') }}">Photo Gallery</a>
+    <a class="nav-link {% if active_tab == 'review' %}active{% endif %}" href="{{ url_for('photo_review_queue') }}">Photo Review</a>
+    <a class="nav-link {% if active_tab == 'missing' %}active{% endif %}" href="{{ url_for('photo_missing_photos') }}">Missing Photos</a>
+    <a class="nav-link {% if active_tab == 'duplicates' %}active{% endif %}" href="{{ url_for('photo_duplicate_photos') }}">Duplicate Photos</a>
+    <a class="nav-link {% if active_tab == 'storage' %}active{% endif %}" href="{{ url_for('photo_storage_usage') }}">Storage Usage</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  {% for label,value,tone in [('Total Photos',stats.total,'primary'),('Pending Review',stats.pending,'warning'),('Approved',stats.approved,'success'),('Rejected',stats.rejected,'danger'),('Missing Photo Assets',stats.missing,'warning'),('Duplicate Photos',stats.duplicates,'danger')] %}
+  <div class="col-md-2 col-sm-4"><div class="card p-3 border-{{ tone }}"><div class="stat">{{ value }}</div><div class="text-secondary small">{{ label }}</div></div></div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h4>Upload Evidence Photos</h4>
+      <form method="post" enctype="multipart/form-data">
+        <label class="form-label">Asset</label>
+        <select class="form-select mb-2" name="asset_id">
+          <option value="">Unlinked photo</option>
+          {% for a in assets %}<option value="{{ a.id }}">{{ a.serial_number or a.hostname or a.product_name }} — {{ a.site.site_name if a.site else '-' }}</option>{% endfor %}
+        </select>
+        <label class="form-label">Maintenance Record</label>
+        <select class="form-select mb-2" name="maintenance_id">
+          <option value="">None</option>
+          {% for m in maintenance %}<option value="{{ m.id }}">{{ m.reference_no }} — {{ m.record_type }} — {{ m.asset.serial_number if m.asset else '-' }}</option>{% endfor %}
+        </select>
+        <label class="form-label">Photo Type</label>
+        <input class="form-control mb-2" name="photo_type" placeholder="Front / Rear / Serial Number / LCD" value="General">
+        <label class="form-label">Photos</label>
+        <input class="form-control mb-3" type="file" name="photos" accept="image/*" multiple required>
+        <button class="btn btn-primary w-100">Upload Photos</button>
+      </form>
+    </div>
+
+    <div id="storage-usage" class="card p-3 mt-3">
+      <h4>Storage Usage</h4>
+      <p class="display-6">{{ stats.storage }}</p>
+      <p class="text-secondary mb-0">Storage calculated from registered Photo Management records.</p>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card p-3">
+      <h4>Photo Gallery</h4>
+      <form class="row g-2 mb-3" method="get">
+        <div class="col-md-4"><input class="form-control" name="q" placeholder="Search filename, serial, site..." value="{{ filters.get('q','') }}"></div>
+        <div class="col-md-3">
+          <select class="form-select" name="status">
+            <option value="">All Status</option>
+            {% for s in ['Pending Review','Approved','Rejected','Need Re-upload'] %}<option value="{{ s }}" {% if filters.get('status') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" name="site_id">
+            <option value="">All Sites</option>
+            {% for site in sites %}<option value="{{ site.id }}" {% if filters.get('site_id') == site.id|string %}selected{% endif %}>{{ site.site_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div>
+      </form>
+
+      <div class="row g-3">
+        {% for p in photos %}
+        <div class="col-md-4">
+          <div class="card h-100">
+            <a target="_blank" href="{{ url_for('uploaded_file', filename=p.relative_path) }}">
+              <img src="{{ url_for('uploaded_file', filename=p.relative_path) }}" class="card-img-top" style="height:160px; object-fit:cover;" alt="{{ p.original_filename }}">
+            </a>
+            <div class="card-body">
+              <div class="fw-bold text-truncate">{{ p.original_filename }}</div>
+              <div class="small text-secondary">{{ p.photo_type }} · {{ p.status }}</div>
+              <div class="small">Asset: {% if p.asset %}<a href="{{ url_for('asset_detail', asset_id=p.asset.id) }}">{{ p.asset.serial_number or p.asset.product_name }}</a>{% else %}-{% endif %}</div>
+              <div class="small">Size: {{ format_bytes(p.file_size) }}{% if p.resolution %} · {{ p.resolution }}{% endif %}</div>
+              {% if p.duplicate_of_id %}<div class="badge bg-danger mt-1">Duplicate</div>{% endif %}
+              {% if current_user.role in ['SUPERUSER','ADMIN','MANAGER','SUPERVISOR'] %}
+              <form class="mt-2" method="post" action="{{ url_for('photo_review', photo_id=p.id) }}">
+                <input class="form-control form-control-sm mb-1" name="review_comment" placeholder="Review comment">
+                <div class="btn-group btn-group-sm w-100">
+                  <button class="btn btn-outline-success" name="action" value="approve">Approve</button>
+                  <button class="btn btn-outline-danger" name="action" value="reject">Reject</button>
+                  <button class="btn btn-outline-warning" name="action" value="reupload">Re-upload</button>
+                </div>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="col-12"><p class="text-secondary">No photos found.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="missing-photos" class="card p-3 mt-3">
+  <div class="d-flex justify-content-between"><h4>Missing Photos</h4><a class="btn btn-sm btn-outline-primary" href="{{ url_for('photo_report_export', report_type='missing-photos') }}">Export CSV</a></div>
+  <table class="table table-sm">
+    <tr><th>Asset</th><th>Category</th><th>Site</th><th>Missing Required Photos</th></tr>
+    {% for row in missing_rows %}
+    <tr><td><a href="{{ url_for('asset_detail', asset_id=row.asset.id) }}">{{ row.asset.serial_number or row.asset.product_name }}</a></td><td>{{ row.asset.category }}</td><td>{{ row.asset.site.site_name if row.asset.site else '-' }}</td><td>{{ row.missing|join(', ') }}</td></tr>
+    {% else %}<tr><td colspan="4" class="text-secondary">No missing photo requirements detected.</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div id="duplicate-photos" class="card p-3 mt-3">
+  <div class="d-flex justify-content-between"><h4>Duplicate Photos</h4><a class="btn btn-sm btn-outline-primary" href="{{ url_for('photo_report_export', report_type='duplicate-photos') }}">Export CSV</a></div>
+  <table class="table table-sm">
+    <tr><th>Date</th><th>Filename</th><th>Asset</th><th>Duplicate Of</th><th>Status</th></tr>
+    {% for p in duplicate_rows %}
+    <tr><td>{{ p.created_at }}</td><td>{{ p.original_filename }}</td><td>{{ p.asset.serial_number if p.asset else '-' }}</td><td>{{ p.duplicate_of_id }}</td><td>{{ p.status }}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-secondary">No duplicate photos detected.</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card p-3 mt-3">
+  <h4>Required Photo Templates</h4>
+  <div class="row">
+  {% for category, items in required_templates.items() %}
+    <div class="col-md-4"><b>{{ category }}</b><p class="text-secondary small">{{ items|join(', ') }}</p></div>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

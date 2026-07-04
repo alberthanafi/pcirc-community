@@ -1,0 +1,27 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>Sites &amp; Zones</h1>
+<div class="table-responsive">
+  <table class="table table-striped">
+    <tr>
+      <th>Zone</th>
+      <th>Site Code</th>
+      <th>Site Name</th>
+      <th>Node</th>
+      <th>Subnet</th>
+      <th>Assets</th>
+    </tr>
+    {% for site, zone_name, asset_count in sites %}
+    <tr>
+      <td>{{ zone_name }}</td>
+      <td>{{ site.site_code }}</td>
+      <td>{{ site.site_name }}</td>
+      <td>{{ site.node_name }}</td>
+      <td>{{ site.management_subnet or '-' }}</td>
+      <td>{{ asset_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

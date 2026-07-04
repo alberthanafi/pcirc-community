@@ -1,0 +1,36 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h1>Maintenance</h1><p class="text-secondary">Corrective Maintenance (CM) and Preventive Maintenance (PM)</p></div>
+  <div>
+    <a class="btn btn-danger" href="{{ url_for('maintenance_new', record_type='CM') }}">+ New CM</a>
+    <a class="btn btn-success" href="{{ url_for('maintenance_new', record_type='PM') }}">+ New PM</a>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card p-3 border-danger"><div class="stat">{{ stats.cm_open }}</div><div class="text-secondary small">CM Open / In Progress</div></div></div>
+  <div class="col-md-3"><div class="card p-3 border-success"><div class="stat">{{ stats.cm_completed }}</div><div class="text-secondary small">CM Completed</div></div></div>
+  <div class="col-md-3"><div class="card p-3 border-warning"><div class="stat">{{ stats.pm_due }}</div><div class="text-secondary small">PM Due / Scheduled</div></div></div>
+  <div class="col-md-3"><div class="card p-3 border-success"><div class="stat">{{ stats.pm_completed }}</div><div class="text-secondary small">PM Completed</div></div></div>
+</div>
+<form class="row g-2 mb-3">
+  <div class="col-md-2"><select class="form-select" name="type"><option value="">All Types</option><option value="CM" {% if filters.get('type')=='CM' %}selected{% endif %}>CM</option><option value="PM" {% if filters.get('type')=='PM' %}selected{% endif %}>PM</option></select></div>
+  <div class="col-md-2"><select class="form-select" name="status"><option value="">All Status</option>{% for s in ['Open','In Progress','Completed','Cancelled','Scheduled','Missed'] %}<option value="{{ s }}" {% if filters.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-6"><input class="form-control" name="search" value="{{ filters.get('search','') }}" placeholder="Search reference, issue, action, serial"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+</form>
+<div class="card p-3">
+<table class="table table-sm table-hover">
+<tr><th>Ref</th><th>Type</th><th>Date</th><th>Asset</th><th>Site</th><th>Issue / Activity</th><th>Technician</th><th>Status</th></tr>
+{% for r in records %}
+<tr>
+<td>{{ r.reference_no }}</td><td>{{ r.record_type }}</td><td>{{ r.date_reported }}</td>
+<td>{{ r.asset.product_name if r.asset else '-' }}<br><small class="text-secondary">{{ r.asset.serial_number if r.asset else '' }}</small></td>
+<td>{{ r.site.site_name if r.site else '-' }}</td>
+<td>{{ r.issue or r.action_taken or r.remarks or '-' }}</td><td>{{ r.technician or '-' }}</td><td>{{ r.status }}</td>
+</tr>
+{% else %}<tr><td colspan="8" class="text-secondary">No maintenance records.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

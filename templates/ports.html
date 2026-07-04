@@ -1,0 +1,3 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}<h1>Port Inventory</h1><table class="table table-striped table-sm"><tr><th>Site</th><th>Asset</th><th>Port</th><th>Type</th><th>Speed</th><th>Admin</th><th>Link</th><th>Description</th></tr>{% for p in ports %}<tr><td>{{ p.asset.site.site_name if p.asset and p.asset.site else '-' }}</td><td>{{ p.asset.hostname if p.asset else '-' }}</td><td>{{ p.port_name }}</td><td>{{ p.port_type }}</td><td>{{ p.speed }}</td><td>{{ p.admin_status }}</td><td>{{ p.link_status }}</td><td>{{ p.description }}</td></tr>{% endfor %}</table>{% endblock %}

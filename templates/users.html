@@ -1,0 +1,47 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>User Details</h1>
+<div class="alert alert-info small">
+  PCIRC Community Edition: <strong>Superuser</strong> is protected, cannot be disabled, and is not shown as a selectable role. Superuser and Admin can modify user details and reset user passwords. Technicians can access all sites. Reset passwords are marked expired and must be changed at next login.
+</div>
+<div class="card p-3 mb-3">
+  <h4>Add User</h4>
+  <form class="row g-2" method="post">
+    <div class="col-md-3"><input class="form-control" name="username" placeholder="Username" required></div>
+    <div class="col-md-3"><input type="password" class="form-control" name="password" placeholder="Password" required></div>
+    <div class="col-md-2"><select class="form-select" name="role">{% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><select class="form-select" name="status"><option>ACTIVE</option><option>INACTIVE</option></select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+  </form>
+</div>
+<table class="table table-striped align-middle">
+  <tr><th>Username</th><th>Role</th><th>Status</th><th>Password</th><th>Created</th><th style="min-width:420px">Action</th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.username }}{% if is_superuser_account(u) %} <span class="badge text-bg-dark">Protected</span>{% endif %}</td>
+    <td>{{ u.role }}</td>
+    <td><span class="badge text-bg-{{ 'success' if u.status == 'ACTIVE' else 'secondary' }}">{{ u.status }}</span></td>
+    <td>{% if u.password_expired %}<span class="badge text-bg-warning">Expired</span>{% else %}<span class="badge text-bg-success">OK</span>{% endif %}</td>
+    <td>{{ u.created_at }}</td>
+    <td>
+      {% if is_superuser_account(u) %}
+        <span class="text-secondary small">Superuser cannot be disabled or modified from this screen.</span>
+      {% else %}
+      <div class="d-flex flex-column gap-2">
+        <form class="row g-2" method="post" action="{{ url_for('user_update', user_id=u.id) }}">
+          <div class="col-md-4"><select class="form-select form-select-sm" name="role">{% for r in roles %}<option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+          <div class="col-md-4"><select class="form-select form-select-sm" name="status"><option {% if u.status == 'ACTIVE' %}selected{% endif %}>ACTIVE</option><option {% if u.status == 'INACTIVE' %}selected{% endif %}>INACTIVE</option></select></div>
+          <div class="col-md-4"><button class="btn btn-sm btn-outline-primary w-100">Update Details</button></div>
+        </form>
+        <form class="row g-2" method="post" action="{{ url_for('user_reset_password', user_id=u.id) }}" onsubmit="return confirm('Reset password for {{ u.username }}?')">
+          <div class="col-md-8"><input type="password" class="form-control form-control-sm" name="new_password" placeholder="New password" required></div>
+          <div class="col-md-4"><button class="btn btn-sm btn-outline-danger w-100">Reset Password</button></div>
+        </form>
+      </div>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

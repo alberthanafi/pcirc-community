@@ -1,0 +1,43 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>New {{ record_type }} Record</h1>
+<form method="post" enctype="multipart/form-data" class="card p-3">
+  <div class="row g-3">
+    <div class="col-md-3"><label class="form-label">Reference No</label><input class="form-control" name="reference_no" placeholder="Auto if blank"></div>
+    <div class="col-md-3"><label class="form-label">Date Reported</label><input class="form-control" type="date" name="date_reported"></div>
+    <div class="col-md-3"><label class="form-label">Date Completed</label><input class="form-control" type="date" name="date_completed"></div>
+    <div class="col-md-3"><label class="form-label">Status</label><select class="form-select" name="status">{% for s in (['Open','In Progress','Completed','Cancelled'] if record_type=='CM' else ['Scheduled','In Progress','Completed','Missed']) %}<option>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label">Asset</label><select class="form-select" name="asset_id"><option value="">-</option>{% for a in assets %}<option value="{{ a.id }}">{{ a.site.site_name if a.site else '-' }} | {{ a.category }} | {{ a.product_name }} | {{ a.serial_number }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label">Site</label><select class="form-select" name="site_id"><option value="">Use asset site</option>{% for s in sites %}<option value="{{ s.id }}">{{ s.site_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label">Technician</label><input class="form-control" name="technician"></div>
+  </div>
+  {% if record_type == 'CM' %}
+  <hr><h5>Corrective Maintenance</h5>
+  <div class="row g-3">
+    <div class="col-md-12"><label class="form-label">Problem / Issue</label><textarea class="form-control" name="issue"></textarea></div>
+    <div class="col-md-6"><label class="form-label">Root Cause</label><textarea class="form-control" name="root_cause"></textarea></div>
+    <div class="col-md-6"><label class="form-label">Action Taken</label><textarea class="form-control" name="action_taken" placeholder="Example: Tukar HDD/SSD, Tukar Device baru"></textarea></div>
+    <div class="col-md-6"><label class="form-label">Replacement Part</label><input class="form-control" name="replacement_part" placeholder="HDD / SSD / New Device / PSU / Fan"></div>
+  </div>
+  {% else %}
+  <hr><h5>Preventive Maintenance</h5>
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label">Physical Condition</label><select class="form-select" name="physical_condition"><option>Good</option><option>Needs Attention</option><option>Faulty</option></select></div>
+    <div class="col-md-4"><label class="form-label">Cleaning Status</label><select class="form-select" name="cleaning_status"><option>Completed</option><option>Pending</option><option>Not Required</option></select></div>
+    <div class="col-md-4"><label class="form-label">Inventory Status</label><select class="form-select" name="inventory_status"><option>Verified</option><option>Mismatch</option><option>Pending</option></select></div>
+    <div class="col-md-6"><label class="form-label">Warranty Status</label><input class="form-control" name="warranty_status" placeholder="Checked / Expiring / Expired"></div>
+    <div class="col-md-6"><label class="form-label">Network Status</label><input class="form-control" name="network_status" placeholder="Normal / Issue detected"></div>
+    <div class="col-md-12"><label class="form-label">PM Remarks</label><textarea class="form-control" name="remarks" placeholder="Overview physical device, cleaning, check inventory"></textarea></div>
+  </div>
+  {% endif %}
+  <hr><h5>Evidence / Documents</h5>
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label">Before Photo</label><input class="form-control" type="file" name="before_photo"></div>
+    <div class="col-md-4"><label class="form-label">After Photo</label><input class="form-control" type="file" name="after_photo"></div>
+    <div class="col-md-4"><label class="form-label">Supporting Document</label><input class="form-control" type="file" name="document"></div>
+  </div>
+  <button class="btn btn-primary mt-3">Save {{ record_type }}</button>
+  <a class="btn btn-outline-secondary mt-3" href="{{ url_for('maintenance') }}">Cancel</a>
+</form>
+{% endblock %}

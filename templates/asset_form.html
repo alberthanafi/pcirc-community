@@ -1,0 +1,21 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>{{ 'Edit Asset' if asset else 'Add Asset' }}</h1>
+{% set net = asset.network[0] if asset and asset.network else None %}
+<div class="card p-3"><form method="post" action="{{ url_for('asset_edit', asset_id=asset.id) if asset else url_for('asset_create') }}"><div class="row g-3">
+<div class="col-md-4"><label class="form-label">Location</label><select class="form-select" name="site_id" required>{% for s in sites %}<option value="{{ s.id }}" {% if asset and asset.site_id == s.id %}selected{% endif %}>{{ s.zone.zone_name }} - {{ s.site_name }}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label">Category</label><select class="form-select" name="category">{% for c in categories %}<option {% if asset and asset.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+{% set fields=[('product_name','Product Name',''),('hostname','Hostname',''),('ip_address','IP Address', net.ip_address if net else ''),('bit_number','BIT Number',''),('serial_number','Serial Number',''),('reg_no','Reg. No.',''),('brand','Brand',''),('model','Model',''),('os','OS',''),('os_version','OS Version',''),('device_role','Device Role',''),('access_method','Access Method', net.access_method if net else ''),('access_port','Access Port', net.access_port if net else ''),('ip_purpose','IP Purpose', net.purpose if net else 'Management'),('warranty_vendor','Warranty Vendor','')] %}
+{% for name,label,default in fields %}<div class="col-md-4"><label class="form-label">{{ label }}</label><input class="form-control" name="{{ name }}" value="{{ default if name in ['ip_address','access_method','access_port','ip_purpose'] else (asset|attr(name) if asset else default) }}"></div>{% endfor %}
+<div class="col-md-4"><label class="form-label">Quantity</label><input class="form-control" name="quantity" type="number" value="{{ asset.quantity if asset else 1 }}"></div>
+<div class="col-md-4"><label class="form-label">Warranty Start</label><input class="form-control" name="warranty_start" type="date" value="{{ asset.warranty_start if asset and asset.warranty_start else now().date() }}"></div>
+<div class="col-md-4"><label class="form-label">Warranty End</label><input class="form-control" name="warranty_end" type="date" value="{{ asset.warranty_end if asset and asset.warranty_end else '' }}"></div>
+<div class="col-md-4"><label class="form-label">License Start</label><input class="form-control" name="license_start" type="date" value="{{ asset.license_start if asset and asset.license_start else now().date() }}"></div>
+<div class="col-md-4"><label class="form-label">License End</label><input class="form-control" name="license_end" type="date" value="{{ asset.license_end if asset and asset.license_end else '' }}"></div>
+<div class="col-md-4"><label class="form-label">Priority</label><select class="form-select" name="priority">{% for p in priorities %}<option {% if asset and asset.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label">Product Replace</label><select class="form-select" name="product_replace"><option {% if asset and asset.product_replace=='NO' %}selected{% endif %}>NO</option><option {% if asset and asset.product_replace=='YES' %}selected{% endif %}>YES</option></select></div>
+<div class="col-md-4"><label class="form-label">Accs Replace</label><select class="form-select" name="accs_replace"><option {% if asset and asset.accs_replace=='NO' %}selected{% endif %}>NO</option><option {% if asset and asset.accs_replace=='YES' %}selected{% endif %}>YES</option></select></div>
+<div class="col-md-4"><label class="form-label">Status</label><select class="form-select" name="status">{% for s in statuses if s != 'Deleted' %}<option {% if asset and asset.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+</div><button class="btn btn-primary mt-4">{{ 'Update Asset' if asset else 'Save Asset' }}</button></form></div>
+{% endblock %}

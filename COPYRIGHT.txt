@@ -1,0 +1,5 @@
+PCIRC - Property & Configuration Inventory Resource Center
+Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved.
+
+This Community Edition package has copyright notices embedded in supported source files.
+Binary files, SQLite databases, and machine-readable data files are covered by this project-level copyright notice and LICENSE file.

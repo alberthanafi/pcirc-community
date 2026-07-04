@@ -1,0 +1,11 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>Import CSV</h1>
+{% if result %}<div class="alert alert-info">Imported: {{ result.imported }}, Skipped: {{ result.skipped }}{% if result.duplicates is defined %}, Duplicates: {{ result.duplicates }}{% endif %}{% if result.missing_site is defined %}, Missing Site: {{ result.missing_site }}{% endif %}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card p-3"><h4>Import Assets with Site Mapping</h4><p class="text-secondary small">Accepted headers include zone, location/site_name, category, product_name, serial_number, bit_number, ip_address, hostname, warranty_start/start_date, warranty_end/end_date, license_end/license_end_date, product_replace, accs_replace, status.</p><form method="post" action="{{ url_for('import_assets') }}" enctype="multipart/form-data"><input class="form-control" type="file" name="csv" accept=".csv" required><button class="btn btn-primary mt-3">Import Assets</button></form></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h4>Import Network Ranges</h4><p class="text-secondary small">Accepted headers include zone, site_name/location, start_ip/range_start, end_ip/range_end, description/purpose.</p><form method="post" action="{{ url_for('import_network_ranges') }}" enctype="multipart/form-data"><input class="form-control" type="file" name="csv" accept=".csv" required><button class="btn btn-outline-primary mt-3">Import Network Ranges</button></form></div></div>
+</div>
+{% if is_admin_user(current_user) %}<div class="card p-3 mt-3"><h4>Bundled PCIRC v{{ app_version }} PM Migration Data</h4><p class="text-secondary">Import bundled extracted 22-site assets and IPAM ranges from the <code>/data</code> folder.</p><form method="post" action="{{ url_for('import_bundled') }}" onsubmit="return confirm('Import bundled extracted architecture data? Duplicate serials will be skipped.')"><button class="btn btn-success">Import Bundled Data</button></form></div>{% endif %}
+{% endblock %}

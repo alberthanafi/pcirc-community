@@ -1,0 +1,20 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>Upload Document</h1>
+<form method="post" enctype="multipart/form-data" class="card p-3">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Title</label><input class="form-control" name="title" required></div>
+    <div class="col-md-3"><label class="form-label">Category</label><select class="form-select" name="category">{% for c in document_categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label">Subcategory</label><input class="form-control" name="subcategory" placeholder="Supply Contract / SLA / Q1 / etc."></div>
+    <div class="col-md-2"><label class="form-label">Year</label><input class="form-control" name="year" value="{{ now().year }}"></div>
+    <div class="col-md-3"><label class="form-label">Version</label><input class="form-control" name="version" value="1.0"></div>
+    <div class="col-md-3"><label class="form-label">Site</label><select class="form-select" name="site_id"><option value="">-</option>{% for s in sites %}<option value="{{ s.id }}">{{ s.site_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><label class="form-label">Asset</label><select class="form-select" name="asset_id"><option value="">-</option>{% for a in assets %}<option value="{{ a.id }}">{{ a.site.site_name if a.site else '-' }} | {{ a.category }} | {{ a.serial_number }}</option>{% endfor %}</select></div>
+    <div class="col-md-12"><label class="form-label">Document File</label><input class="form-control" type="file" name="document" required></div>
+    <div class="col-md-12"><label class="form-label">Remarks</label><textarea class="form-control" name="remarks"></textarea></div>
+  </div>
+  <button class="btn btn-primary mt-3">Upload</button>
+  <a class="btn btn-outline-secondary mt-3" href="{{ url_for('documents') }}">Cancel</a>
+</form>
+{% endblock %}

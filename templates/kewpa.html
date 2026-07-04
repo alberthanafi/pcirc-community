@@ -1,0 +1,26 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1>KEW.PA-3 Documents</h1><p class="text-muted">Document registry linked to PCIRC assets.</p></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card p-3"><h3>{{ stats.total }}</h3><small>Total Documents</small></div></div>
+  <div class="col-md-3"><div class="card p-3"><h3>{{ stats.matched }}</h3><small>Matched Existing Assets</small></div></div>
+  <div class="col-md-3"><div class="card p-3"><h3>{{ stats.created }}</h3><small>Created New Assets</small></div></div>
+  <div class="col-md-3"><div class="card p-3"><h3>{{ stats.unmatched }}</h3><small>Unmatched</small></div></div>
+</div>
+<div class="card p-3 mb-3"><form class="row g-2">
+  <div class="col-md-3"><select name="site_id" class="form-select"><option value="">All Sites</option>{% for s in sites %}<option value="{{ s.id }}" {% if filters.get('site_id') == s.id|string %}selected{% endif %}>{{ s.site_name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select name="category" class="form-select"><option value="">All Categories</option>{% for c in categories + ['INET/Server','IP KVM','Rack','Other','MI'] %}<option {% if filters.get('category') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select name="match_status" class="form-select"><option value="">All Status</option>{% for m in ['MATCHED','CREATED_ASSET','UNMATCHED'] %}<option {% if filters.get('match_status') == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><input class="form-control" name="search" value="{{ filters.get('search','') }}" placeholder="serial / filename / BIT"></div>
+  <div class="col-md-2"><button class="btn btn-dark w-100">Filter</button></div>
+</form></div>
+<div class="card p-3"><table class="table table-sm align-middle">
+<tr><th>Document</th><th>Category</th><th>Site</th><th>Serial</th><th>Match</th><th>Asset</th><th>Open</th></tr>
+{% for d in docs %}<tr>
+  <td>{{ d.original_filename }}</td><td>{{ d.category }}</td><td>{{ d.site.site_name if d.site else '-' }}</td><td>{{ d.serial_number or '-' }}</td><td><span class="badge text-bg-{{ 'success' if d.match_status == 'MATCHED' else 'primary' if d.match_status == 'CREATED_ASSET' else 'secondary' }}">{{ d.match_status }}</span></td>
+  <td>{% if d.asset %}<a href="{{ url_for('asset_detail', asset_id=d.asset.id) }}">{{ d.asset.product_name or d.asset.hostname or d.asset.serial_number }}</a>{% else %}-{% endif %}</td>
+  <td><a target="_blank" class="btn btn-sm btn-outline-primary" href="{{ url_for('static', filename=d.relative_path) }}">PDF</a></td>
+</tr>{% endfor %}
+</table></div>
+{% endblock %}

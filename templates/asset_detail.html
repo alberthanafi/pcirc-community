@@ -1,0 +1,52 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1>{{ asset.hostname or asset.product_name }}</h1><div><a class="btn btn-primary" href="{{ url_for('asset_edit', asset_id=asset.id) }}">Edit</a> <a class="btn btn-outline-secondary" href="{{ url_for('assets') }}">Back</a></div></div>
+<ul class="nav nav-tabs mb-3"><li class="nav-item"><a class="nav-link active" href="#overview">Overview</a></li><li class="nav-item"><a class="nav-link" href="#timeline">Timeline</a></li><li class="nav-item"><a class="nav-link" href="#maintenance">PM/CM</a></li><li class="nav-item"><a class="nav-link" href="#photos">Photos</a></li><li class="nav-item"><a class="nav-link" href="#documents">Documents</a></li><li class="nav-item"><a class="nav-link" href="#history">History</a></li></ul>
+<div id="overview" class="row g-3"><div class="col-lg-6"><div class="card p-3"><h4>Asset</h4><p><b>Location:</b> {{ asset.site.site_name if asset.site else '-' }}</p><p><b>Zone:</b> {{ asset.site.zone.zone_name if asset.site and asset.site.zone else '-' }}</p><p><b>Category:</b> {{ asset.category }}</p><p><b>Product:</b> {{ asset.product_name }}</p><p><b>Brand/Model:</b> {{ asset.brand or '-' }} / {{ asset.model or '-' }}</p><p><b>Serial:</b> {{ asset.serial_number or '-' }}</p><p><b>BIT:</b> {{ asset.bit_number or '-' }}</p><p><b>Reg. No.:</b> {{ asset.reg_no or '-' }}</p><p><b>OS:</b> {{ asset.os or '-' }} {{ asset.os_version or '' }}</p></div></div><div class="col-lg-6"><div class="card p-3"><h4>Warranty / License</h4><p><b>Vendor:</b> {{ asset.warranty_vendor or '-' }}</p><p><b>Warranty:</b> {{ asset.warranty_start or '-' }} → {{ asset.warranty_end or '-' }}</p><p><b>License:</b> {{ asset.license_start or '-' }} → {{ asset.license_end or '-' }}</p><p><b>Priority:</b> {{ asset.priority }}</p><p><b>Product Replace:</b> {{ asset.product_replace }}</p><p><b>Accs Replace:</b> {{ asset.accs_replace }}</p><p><b>Status:</b> {{ asset.status }}</p></div></div></div>
+<div class="card p-3 mt-3"><h4>Network</h4><table class="table table-sm"><tr><th>IP</th><th>Access</th><th>Port</th><th>Purpose</th></tr>{% for n in net %}<tr><td>{{ n.ip_address }}</td><td>{{ n.access_method }}</td><td>{{ n.access_port }}</td><td>{{ n.purpose }}</td></tr>{% endfor %}</table></div>
+
+<div class="card p-3 mt-3"><h4>KEW.PA-3 Documents</h4><table class="table table-sm"><tr><th>Filename</th><th>Serial</th><th>Status</th><th>Open</th></tr>{% for d in kewpa_docs %}<tr><td>{{ d.original_filename }}</td><td>{{ d.serial_number or '-' }}</td><td>{{ d.match_status }}</td><td><a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ url_for('static', filename=d.relative_path) }}">Open PDF</a></td></tr>{% else %}<tr><td colspan="4" class="text-secondary">No KEW.PA-3 document linked.</td></tr>{% endfor %}</table></div>
+
+<div id="timeline" class="card p-3 mt-3"><h4>Asset Timeline</h4><table class="table table-sm"><tr><th>Date</th><th>Event</th><th>Description</th><th>User</th></tr>{% for e in timeline %}<tr><td>{{ e.created_at }}</td><td><b>{{ e.event_type }}</b><br><span class="text-secondary">{{ e.title }}</span></td><td>{{ e.description or '-' }}</td><td>{{ e.user.username if e.user else 'SYSTEM' }}</td></tr>{% else %}<tr><td colspan="4" class="text-secondary">No timeline events recorded.</td></tr>{% endfor %}</table></div>
+
+<div id="maintenance" class="card p-3 mt-3"><h4>Maintenance History</h4>
+<table class="table table-sm">
+<tr><th>Ref</th><th>Type</th><th>Date</th><th>Issue / Activity</th><th>Technician</th><th>Status</th></tr>
+{% for m in maintenance %}
+<tr><td>{{ m.reference_no }}</td><td>{{ m.record_type }}</td><td>{{ m.date_reported }}</td><td>{{ m.issue or m.action_taken or m.remarks or '-' }}</td><td>{{ m.technician or '-' }}</td><td>{{ m.status }}</td></tr>
+{% else %}<tr><td colspan="6" class="text-secondary">No CM/PM records linked.</td></tr>{% endfor %}
+</table>
+</div>
+
+<div id="photos" class="card p-3 mt-3"><h4>Photos</h4>
+<p class="text-secondary">Required photo template: {{ required_photos|join(', ') }}</p>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('photo_management') }}" class="row g-2 mb-3">
+  <input type="hidden" name="asset_id" value="{{ asset.id }}">
+  <div class="col-md-3"><input class="form-control" name="photo_type" placeholder="Photo type" value="General"></div>
+  <div class="col-md-6"><input class="form-control" type="file" name="photos" accept="image/*" multiple required></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100">Upload Photos</button></div>
+</form>
+<div class="row g-3">
+{% for p in photos %}
+  <div class="col-md-3">
+    <div class="card h-100">
+      <a target="_blank" href="{{ url_for('uploaded_file', filename=p.relative_path) }}"><img src="{{ url_for('uploaded_file', filename=p.relative_path) }}" class="card-img-top" style="height:140px; object-fit:cover;" alt="{{ p.original_filename }}"></a>
+      <div class="card-body small"><b>{{ p.photo_type }}</b><br>{{ p.status }}<br>{{ p.created_at }}<br>{{ format_bytes(p.file_size) }}</div>
+    </div>
+  </div>
+{% else %}<div class="col-12 text-secondary">No photos linked to this asset.</div>{% endfor %}
+</div>
+</div>
+
+<div id="documents" class="card p-3 mt-3"><h4>Documents</h4>
+<table class="table table-sm">
+<tr><th>Title</th><th>Category</th><th>Year</th><th>Open</th></tr>
+{% for d in documents %}
+<tr><td>{{ d.title }}</td><td>{{ d.category }}</td><td>{{ d.year or '-' }}</td><td>{% if d.relative_path %}<a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ url_for('uploaded_file', filename=d.relative_path) }}">Open</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="text-secondary">No repository documents linked.</td></tr>{% endfor %}
+</table>
+</div>
+
+<div id="history" class="card p-3 mt-3"><h4>Delete Asset</h4><form method="post" action="{{ url_for('asset_delete', asset_id=asset.id) }}" onsubmit="return confirm('First confirmation: delete this asset?') && confirm('Second confirmation: this action will be recorded in audit history. Continue?')"><input class="form-control" name="reason" placeholder="Delete reason required" required><button class="btn btn-danger mt-3">Delete</button></form></div>
+{% endblock %}

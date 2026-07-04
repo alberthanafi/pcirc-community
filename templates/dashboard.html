@@ -1,0 +1,25 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1>Dashboard</h1><p class="text-secondary">Asset, warranty, maintenance and documentation overview</p></div><a class="btn btn-primary" href="{{ url_for('asset_new') }}">+ Add Asset</a></div>
+<div class="row g-3 mb-3">
+{% for label, value, tone in [('Total Assets',stats.assets,'primary'),('Warranty Expiring Soon',stats.expiringWarranty,'warning'),('License Expiring Soon',stats.expiringLicense,'warning'),('CM Open',stats.cmOpen,'danger'),('PM Due',stats.pmDue,'warning'),('Documents',stats.documents,'info'),('Product Replaced',stats.productReplaced,'info'),('Accs. Replaced',stats.accsReplaced,'info'),('Deleted Assets',stats.deleted,'danger'),('Photos Today',stats.photosToday,'primary'),('Pending Photo Reviews',stats.photosPending,'warning'),('Missing Photo Assets',stats.photosMissing,'danger'),('Photo Storage',stats.photoStorage,'info')] %}
+<div class="col-md-2 col-sm-4"><div class="card p-3 border-{{ tone }}"><div class="stat">{{ value }}</div><div class="text-secondary small">{{ label }}</div></div></div>
+{% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card p-3"><h4>Assets by Category</h4><canvas id="categoryChart" height="150"></canvas></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h4>Assets by Zone</h4><canvas id="zoneChart" height="150"></canvas></div></div>
+</div>
+<div class="row g-3 mt-1"><div class="col-lg-7"><div class="card p-3"><h4>Recent Assets</h4><table class="table table-sm"><tr><th>Hostname/Product</th><th>Category</th><th>Location</th><th>IP</th><th>Status</th></tr>{% for a in recent %}<tr><td><a href="{{ url_for('asset_detail', asset_id=a.id) }}">{{ a.hostname or a.product_name }}</a></td><td>{{ a.category }}</td><td>{{ a.site.site_name if a.site else '-' }}</td><td>{{ a.network[0].ip_address if a.network else '-' }}</td><td>{{ a.status }}</td></tr>{% endfor %}</table></div></div><div class="col-lg-5"><div class="card p-3"><h4>Expiring Soon</h4><table class="table table-sm"><tr><th>Asset</th><th>Warranty</th><th>License</th></tr>{% for a in soon %}<tr><td><a href="{{ url_for('asset_detail', asset_id=a.id) }}">{{ a.hostname or a.product_name }}</a></td><td>{{ a.warranty_end or '-' }}</td><td>{{ a.license_end or '-' }}</td></tr>{% endfor %}</table></div></div></div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6"><div class="card p-3"><h4>Recent Activity</h4><table class="table table-sm"><tr><th>Date</th><th>Event</th><th>Asset</th></tr>{% for e in activity.timeline %}<tr><td>{{ e.created_at }}</td><td>{{ e.event_type }}<br><span class="text-secondary">{{ e.title }}</span></td><td>{% if e.asset %}<a href="{{ url_for('asset_detail', asset_id=e.asset.id) }}">{{ e.asset.serial_number or e.asset.product_name }}</a>{% else %}-{% endif %}</td></tr>{% else %}<tr><td colspan="3" class="text-secondary">No workflow activity yet.</td></tr>{% endfor %}</table></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h4>Notifications</h4><table class="table table-sm"><tr><th>Status</th><th>Message</th><th>Date</th></tr>{% for n in activity.notifications %}<tr><td>{{ 'Read' if n.is_read else 'Unread' }}</td><td><a href="{{ url_for('notifications') }}">{{ n.title }}</a><br><span class="text-secondary">{{ n.category }}</span></td><td>{{ n.created_at }}</td></tr>{% else %}<tr><td colspan="3" class="text-secondary">No notifications.</td></tr>{% endfor %}</table></div></div>
+</div>
+
+<script>
+new Chart(document.getElementById('categoryChart'),{type:'bar',data:{labels:{{ by_category|map(attribute='category')|list|tojson }},datasets:[{label:'Assets',data:{{ by_category|map(attribute='total')|list|tojson }} }]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+new Chart(document.getElementById('zoneChart'),{type:'bar',data:{labels:{{ by_zone|map(attribute='zone_name')|list|tojson }},datasets:[{label:'Assets',data:{{ by_zone|map(attribute='total')|list|tojson }} }]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>
+{% endblock %}

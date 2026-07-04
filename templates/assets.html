@@ -1,0 +1,42 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1>Product Details</h1><a class="btn btn-primary" href="{{ url_for('asset_new') }}">+ Add Asset</a></div>
+<div class="card p-3 mb-3"><form class="row g-2" method="get">
+<div class="col-md-2"><select class="form-select" name="zone_id" id="zoneSelect"><option value="">All Zones</option>{% for z in zones %}<option value="{{ z.id }}" {% if filters.get('zone_id')|string == z.id|string %}selected{% endif %}>{{ z.zone_name }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><select class="form-select" name="site_id" id="siteSelect" data-selected="{{ filters.get('site_id','') }}"><option value="">All Locations</option>{% for s in sites %}<option value="{{ s.id }}" {% if filters.get('site_id')|string == s.id|string %}selected{% endif %}>{{ s.site_name }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><select class="form-select" name="category"><option value="">All Categories</option>{% for c in categories %}<option {% if filters.get('category') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+<div class="col-md-1"><select class="form-select" name="product_replace"><option value="">Product</option><option {% if filters.get('product_replace')=='YES' %}selected{% endif %}>YES</option><option {% if filters.get('product_replace')=='NO' %}selected{% endif %}>NO</option></select></div>
+<div class="col-md-1"><select class="form-select" name="accs_replace"><option value="">Accs</option><option {% if filters.get('accs_replace')=='YES' %}selected{% endif %}>YES</option><option {% if filters.get('accs_replace')=='NO' %}selected{% endif %}>NO</option></select></div>
+<div class="col-md-3"><input class="form-control" name="search" placeholder="serial / hostname / BIT / product / IP" value="{{ filters.get('search','') }}"></div>
+<div class="col-md-1"><button class="btn btn-dark w-100">Filter</button></div></form></div>
+<table class="table table-striped table-hover align-middle"><tr><th>Zone</th><th>Location</th><th>Category</th><th>Description</th><th>IP</th><th>Serial</th><th>Warranty</th><th>License</th><th>Replace</th><th>Status</th></tr>{% for a in assets %}<tr><td>{{ a.site.zone.zone_name if a.site and a.site.zone else '-' }}</td><td>{{ a.site.site_name if a.site else '-' }}</td><td>{{ a.category }}</td><td><a href="{{ url_for('asset_detail', asset_id=a.id) }}">{{ a.product_name or a.hostname or (a.documents[0].title if a.documents else '-') }}</a></td><td>{{ a.network[0].ip_address if a.network else '-' }}</td><td>{{ a.serial_number or '-' }}</td><td>{% if a.warranty_end %}<span class="badge text-bg-{{ 'danger' if a.warranty_end < now().date() else 'warning' if (a.warranty_end - now().date()).days <= 90 else 'success' }}">{{ a.warranty_end }}</span>{% else %}-{% endif %}</td><td>{% if a.license_end %}<span class="badge text-bg-{{ 'danger' if a.license_end < now().date() else 'warning' if (a.license_end - now().date()).days <= 90 else 'success' }}">{{ a.license_end }}</span>{% else %}-{% endif %}</td><td>P:{{ a.product_replace }} / A:{{ a.accs_replace }}</td><td><span class="badge text-bg-secondary">{{ a.status }}</span></td></tr>{% endfor %}</table>
+
+<script>
+const sitesByZone = {{ sites_by_zone|tojson }};
+const zoneSelect = document.getElementById('zoneSelect');
+const siteSelect = document.getElementById('siteSelect');
+const initialSite = siteSelect.dataset.selected || '';
+
+function rebuildLocationOptions() {
+  const zoneId = zoneSelect.value;
+  const selected = siteSelect.value || initialSite;
+  const list = zoneId ? (sitesByZone[zoneId] || []) : Object.values(sitesByZone).flat();
+  siteSelect.innerHTML = '<option value="">All Locations</option>';
+  list.forEach(site => {
+    const option = document.createElement('option');
+    option.value = site.id;
+    option.textContent = site.name;
+    if (String(site.id) === String(selected)) option.selected = true;
+    siteSelect.appendChild(option);
+  });
+}
+
+zoneSelect.addEventListener('change', () => {
+  siteSelect.dataset.selected = '';
+  rebuildLocationOptions();
+});
+
+rebuildLocationOptions();
+</script>
+{% endblock %}

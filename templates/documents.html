@@ -1,0 +1,38 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h1>Documents Repository</h1><p class="text-secondary">KEW.PA-3, CM, PM, Slides, Contracts and Network Diagrams</p></div>
+  <a class="btn btn-primary" href="{{ url_for('document_new') }}">+ Upload Document</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card p-3"><div class="stat">{{ stats.documents }}</div><div class="text-secondary small">Repository Documents</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="stat">{{ stats.kewpa }}</div><div class="text-secondary small">KEW.PA-3 Documents</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="stat">{{ stats.cm }}</div><div class="text-secondary small">CM Documents</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="stat">{{ stats.pm }}</div><div class="text-secondary small">PM Documents</div></div></div>
+</div>
+<form class="row g-2 mb-3">
+  <div class="col-md-3"><select class="form-select" name="category"><option value="">All Categories</option>{% for c in document_categories %}<option value="{{ c }}" {% if filters.get('category')==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" name="year" value="{{ filters.get('year','') }}" placeholder="Year"></div>
+  <div class="col-md-3"><select class="form-select" name="site_id"><option value="">All Sites</option>{% for s in sites %}<option value="{{ s.id }}" {% if filters.get('site_id') == s.id|string %}selected{% endif %}>{{ s.site_name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><input class="form-control" name="search" value="{{ filters.get('search','') }}" placeholder="Search title, filename, remarks"></div>
+  <div class="col-md-1"><button class="btn btn-primary w-100">Go</button></div>
+</form>
+<div class="card p-3">
+<table class="table table-sm table-hover">
+<tr><th>Title</th><th>Category</th><th>Year</th><th>Site</th><th>Asset</th><th>Version</th><th>Uploaded</th><th>Open</th></tr>
+{% for d in docs %}
+<tr>
+<td>{{ d.title }}<br><small class="text-secondary">{{ d.original_filename }}</small></td>
+<td>{{ d.category }}<br><small>{{ d.subcategory or '' }}</small></td>
+<td>{{ d.year or '-' }}</td>
+<td>{{ d.site.site_name if d.site else '-' }}</td>
+<td>{{ d.asset.serial_number if d.asset else '-' }}</td>
+<td>{{ d.version }}</td>
+<td>{{ d.uploaded_at.strftime('%Y-%m-%d') if d.uploaded_at else '-' }}</td>
+<td>{% if d.relative_path %}<a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ url_for('uploaded_file', filename=d.relative_path) }}">Open</a>{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="8" class="text-secondary">No documents found.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,2 +1,4 @@
-# Auto detect text files and perform LF normalization
+# Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved.
+# PCIRC - Property & Configuration Inventory Resource Center
+
 * text=auto

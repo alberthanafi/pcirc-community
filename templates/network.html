@@ -1,0 +1,39 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<h1>Network / IPAM</h1>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <h4>Network Ranges</h4>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <tr><th>Site</th><th>Start</th><th>End</th><th>Purpose</th></tr>
+          {% for n in ranges %}
+          <tr><td>{{ n.site.site_name }}</td><td>{{ n.range_start }}</td><td>{{ n.range_end }}</td><td>{{ n.purpose }}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <h4>Assigned IPs</h4>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <tr><th>Site</th><th>Hostname</th><th>Category</th><th>IP</th><th>Access</th></tr>
+          {% for i in ips %}
+          <tr>
+            <td>{{ i.asset.site.site_name if i.asset and i.asset.site else '-' }}</td>
+            <td>{{ i.asset.hostname if i.asset else '-' }}</td>
+            <td>{{ i.asset.category if i.asset else '-' }}</td>
+            <td>{{ i.ip_address }}</td>
+            <td>{{ i.access_method }}:{{ i.access_port }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

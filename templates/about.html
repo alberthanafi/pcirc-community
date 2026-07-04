@@ -1,0 +1,15 @@
+<!-- Copyright (c) 2026 Hanafi Mohd Radi. All rights reserved. -->
+<!-- PCIRC - Property & Configuration Inventory Resource Center -->
+{% extends 'base.html' %}{% block content %}
+<div class="text-center mb-4"><h1>PCIRC</h1><p class="lead">Property & Configuration Inventory Resource Center</p><p>Community Edition</p></div>
+<h1>About PCIRC</h1>
+<div class="card p-3 mb-3">
+  <h4>Version</h4>
+  <p><b>PCIRC v{{ app_version }}</b></p>
+  <p class="text-secondary">Property & Configuration Inventory Resource Center</p>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card p-3"><h4>Release Notes</h4><pre class="small">{{ release_notes[:5000] }}</pre></div></div>
+  <div class="col-lg-6"><div class="card p-3"><h4>Changelog</h4><pre class="small">{{ changelog[:5000] }}</pre></div></div>
+</div>
+{% endblock %}
